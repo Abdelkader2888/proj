@@ -1,0 +1,8 @@
+PROJECT_NAME           = "TaMP Var8 Sherdud"
+OUTPUT_DIRECTORY       = docs/doxygen
+INPUT                  = backend_server client_ready
+FILE_PATTERNS          = *.h *.cpp
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+GENERATE_LATEX         = NO
+HAVE_DOT               = NO

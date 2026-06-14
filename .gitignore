@@ -1,0 +1,39 @@
+# Build directories
+build/
+build-tests/
+build-*/
+Makefile
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.app
+
+# Qt Creator & QMake temporary files
+*.user
+*.user.*
+*.pro.user
+*.pro.user.*
+object_script.*
+moc_*.cpp
+ui_*.h
+qrc_*.cpp
+*.moc
+client_ready/Client
+client_ready/release/
+client_ready/debug/
+client_ready/Makefile
+client_ready/*.o
+
+# SQLite databases
+*.db
+*.sqlite
+backend_server/project.db
+project.db
+
+# Doxygen outputs (will be generated locally)
+docs/doxygen/
+html/
+latex/

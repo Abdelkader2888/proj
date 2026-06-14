@@ -1,0 +1,23 @@
+services:
+  db_server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    command: ["./build/db_server"]
+    ports:
+      - "33334:33334"
+    volumes:
+      - db_data:/app/Test.db
+
+  app_server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    command: ["./build/main_server"]
+    ports:
+      - "33333:33333"
+    depends_on:
+      - db_server
+
+volumes:
+  db_data:
