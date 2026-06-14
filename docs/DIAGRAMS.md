@@ -8,25 +8,20 @@ This document contains all the structural and functional diagrams for the Qt cli
 Describes the branch branching model, roles, and flow of integration.
 
 ```mermaid
-gitGraph
-   commit id: "Initial commit"
-   branch dev
-   checkout dev
-   commit id: "Setup dev environment"
-   branch docs
-   checkout docs
-   commit id: "Create REQUIREMENTS.md"
-   checkout dev
-   branch feature-back
-   commit id: "Implement BusinessLogic algorithms"
-   checkout dev
-   merge feature-back
-   branch feature-front
-   commit id: "Design Qt widgets UI"
-   checkout dev
-   merge feature-front
-   checkout master
-   merge dev tag: "v1.0"
+graph LR
+    Master[master - Stable Release]
+    Dev[dev - Integration & Testing]
+    FeatureBack[feature/back-*]
+    FeatureFront[feature/front-*]
+    Docs[docs - Documentation]
+
+    Master -->|Branch| Dev
+    Dev -->|Branch| FeatureBack
+    Dev -->|Branch| FeatureFront
+    FeatureBack -->|Merge / Pull Request| Dev
+    FeatureFront -->|Merge / Pull Request| Dev
+    Dev -->|Merge / Release| Master
+    Docs -.->|Parallel Doc updates| Master
 ```
 
 ---
@@ -74,63 +69,57 @@ Presents the classes, associations, and architecture of the `backend_server` com
 ```mermaid
 classDiagram
     class MyTcpServer {
-        - QTcpServer* m_server
-        - QList~QTcpSocket*~ m_clients
-        - QHash~QTcpSocket*, QByteArray~ m_buffers
-        + MyTcpServer(quint16 port, QObject* parent)
-        + ~MyTcpServer()
-        - onNewConnection() void
-        - onReadyRead() void
-        - onClientDisconnected() void
-        - sendResponse(QTcpSocket* client, const QByteArray& response) void
+        -QTcpServer m_server
+        -QList m_clients
+        -QHash m_buffers
+        +MyTcpServer(quint16 port, QObject parent)
+        +onNewConnection() void
+        +onReadyRead() void
+        +onClientDisconnected() void
     }
 
     class DbTcpServer {
-        - QTcpServer* m_server
-        - QList~QTcpSocket*~ m_clients
-        - QHash~QTcpSocket*, QByteArray~ m_buffers
-        + DbTcpServer(quint16 port, QObject* parent)
-        + ~DbTcpServer()
-        - onNewConnection() void
-        - onReadyRead() void
-        - onClientDisconnected() void
-        - sendResponse(QTcpSocket* client, const QByteArray& response) void
+        -QTcpServer m_server
+        -QList m_clients
+        -QHash m_buffers
+        +DbTcpServer(quint16 port, QObject parent)
+        +onNewConnection() void
+        +onReadyRead() void
+        +onClientDisconnected() void
     }
 
     class DatabaseManager {
-        - QSqlDatabase m_db
-        - DatabaseManager()
-        + instance() DatabaseManager$
-        + init(const QString& dbPath) bool
-        + ensureOpen() bool
-        + execute(const QString& sql) QString
+        -QSqlDatabase m_db
+        +instance() DatabaseManager
+        +init(QString dbPath) bool
+        +ensureOpen() bool
+        +execute(QString sql) QString
     }
 
     class BusinessLogic {
-        - KeyPair m_keys
-        - GraphAlgo m_graph
-        - BusinessLogic()
-        + instance() BusinessLogic$
-        + encryptData(const QString& payload) QByteArray
-        + applyHalving(const QString& payload) QByteArray
-        + findShortestPath(const QString& payload) QByteArray
+        -KeyPair m_keys
+        -GraphAlgo m_graph
+        +instance() BusinessLogic
+        +encryptData(QString payload) QByteArray
+        +applyHalving(QString payload) QByteArray
+        +findShortestPath(QString payload) QByteArray
     }
 
     class RsaCrypto {
-        + generateKeys() KeyPair$
-        + encrypt(const QString& plain, qint64 n, qint64 e) QString$
-        + decrypt(const QString& cipher, qint64 n, qint64 d) QString$
+        +generateKeys() KeyPair
+        +encrypt(QString plain, qint64 n, qint64 e) QString
+        +decrypt(QString cipher, qint64 n, qint64 d) QString
     }
 
     class Dichotomy {
-        + solve(double a, double b, double eps, function f) Result$
+        +solve(double a, double b, double eps, function f) Result
     }
 
     class GraphAlgo {
-        - QHash~int, QVector~QPair~int,int~~~~ m_adj
-        + addEdge(int u, int v, int w) void
-        + shortestPath(int s, int t) QPair~int, QVector~int~~
-        + reset() void
+        -QHash m_adj
+        +addEdge(int u, int v, int w) void
+        +shortestPath(int s, int t) QPair
+        +reset() void
     }
 
     MyTcpServer ..> BusinessLogic : uses
@@ -148,48 +137,45 @@ Presents the layout structure, Singleton manager, and GUI panels of the `client_
 ```mermaid
 classDiagram
     class Client {
-        - Client* p_instance$
-        - QTcpSocket* mTcpSocket
-        - QString m_currentUser
-        - Client(QObject* parent)
-        + getInstance() Client*$
-        + sendMsgToServer(const QString& msg) void
-        + setCurrentUser(const QString& login) void
-        + currentUser() QString
-        + msgFromServer(const QString& msg) signal
-        - slotServerRead() slot
+        -Client p_instance
+        -QTcpSocket mTcpSocket
+        -QString m_currentUser
+        +getInstance() Client
+        +sendMsgToServer(QString msg) void
+        +setCurrentUser(QString login) void
+        +currentUser() QString
+        +msgFromServer(QString msg) signal
+        -slotServerRead() slot
     }
 
     class RegAndAuth {
-        - Ui::RegAndAuth* ui
-        - mainwindow* m_mainWindow
-        + RegAndAuth(QWidget* parent)
-        + ~RegAndAuth()
-        + setmainwindow(mainwindow* w) void
-        - on_showRegisterButton_clicked() slot
-        - on_showLoginButton_clicked() slot
-        - on_regButton_clicked() slot
-        - on_logButton_clicked() slot
-        - on_statsButton_clicked() slot
-        - onServerResponse(const QString& response) slot
+        -Ui_RegAndAuth ui
+        -mainwindow m_mainWindow
+        +RegAndAuth(QWidget parent)
+        +setmainwindow(mainwindow w) void
+        -on_showRegisterButton_clicked() slot
+        -on_showLoginButton_clicked() slot
+        -on_regButton_clicked() slot
+        -on_logButton_clicked() slot
+        -on_statsButton_clicked() slot
+        -onServerResponse(QString response) slot
     }
 
     class mainwindow {
-        - Ui::mainwindow* ui
-        - QString m_role
-        + mainwindow(QWidget* parent)
-        + ~mainwindow()
-        + setUserRole(const QString& role) void
-        - on_rsaButton_clicked() slot
-        - on_shaButton_clicked() slot
-        - on_divButton_clicked() slot
-        - on_graphButton_clicked() slot
-        - on_mystatsButton_clicked() slot
-        - on_adminButton_clicked() slot
-        - on_backButton_clicked() slot
-        - onServerResponse(const QString& response) slot
-        - updateRoleVisibility() void
-        - fillStatsTable(const QString& response) void
+        -Ui_mainwindow ui
+        -QString m_role
+        +mainwindow(QWidget parent)
+        +setUserRole(QString role) void
+        -on_rsaButton_clicked() slot
+        -on_shaButton_clicked() slot
+        -on_divButton_clicked() slot
+        -on_graphButton_clicked() slot
+        -on_mystatsButton_clicked() slot
+        -on_adminButton_clicked() slot
+        -on_backButton_clicked() slot
+        -onServerResponse(QString response) slot
+        -updateRoleVisibility() void
+        -fillStatsTable(QString response) void
     }
 
     RegAndAuth ..> Client : uses
